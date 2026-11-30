@@ -7,7 +7,7 @@ import telebot
 from telebot import types
 
 # ⚠️ SHU YERGA O'Z BOT TOKENINGIZNI QO'YING (@BotFather dan olasiz)
-BOT_TOKEN = "BU_YERGA_TOKEN"
+BOT_TOKEN = "9291802012:AAEg96mQAscPj3bDx2_mMgpV9p1mhjfLQH8"
 # ⚠️ SHU YERGA O'Z ADMIN TELEGRAM ID YOZING (guruhga qo'shilmagan holda ishlashida kerak emas)
 ADMIN_ID = 0
 
