@@ -19,7 +19,7 @@ bot = telebot.TeleBot(BOT_TOKEN, parse_mode="HTML")
 @bot.message_handler(commands=['start'])
 def start(message):
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
-    btn_mini = types.KeyboardButton("🚀 Mini Appga kirish", web_app=types.WebAppInfo(url="MINI_APP_LINK_BU_YERGA"))
+    btn_mini = types.KeyboardButton("🚀 Mini Appga kirish", web_app=types.WebAppInfo(url="https://miniapp-production-223bdc5f.up.railway.app/"))
     btn_uc   = types.KeyboardButton("🔥 PUBG UC")
     btn_star = types.KeyboardButton("⭐ Telegram Stars")
     btn_admin= types.KeyboardButton("👨‍💼 Admin bilan bog'lanish")
@@ -43,7 +43,7 @@ def start(message):
 @bot.message_handler(func=lambda m: m.text == "🔥 PUBG UC")
 def uc_section(message):
     markup = types.InlineKeyboardMarkup()
-    markup.row(types.InlineKeyboardButton("🛒 UC bo'limiga kirish", web_app=types.WebAppInfo(url="MINI_APP_LINK_BU_YERGA")))
+    markup.row(types.InlineKeyboardButton("🛒 UC bo'limiga kirish", web_app=types.WebAppInfo(url="https://miniapp-production-223bdc5f.up.railway.app/")))
     markup.row(types.InlineKeyboardButton("👨‍💼 Admin", url=f"https://t.me/FLSLBOSLDJ"))
     bot.send_message(
         message.chat.id,
@@ -59,7 +59,7 @@ def uc_section(message):
 @bot.message_handler(func=lambda m: m.text == "⭐ Telegram Stars")
 def stars_section(message):
     markup = types.InlineKeyboardMarkup()
-    markup.row(types.InlineKeyboardButton("🛒 Stars bo'limiga kirish", web_app=types.WebAppInfo(url="MINI_APP_LINK_BU_YERGA")))
+    markup.row(types.InlineKeyboardButton("🛒 Stars bo'limiga kirish", web_app=types.WebAppInfo(url="https://miniapp-production-223bdc5f.up.railway.app/")))
     markup.row(types.InlineKeyboardButton("👨‍💼 Admin", url=f"https://t.me/FLSLBOSLDJ"))
     bot.send_message(
         message.chat.id,
