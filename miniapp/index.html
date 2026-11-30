@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>UC STORE — PUBG UC • Stars • Premium • Stars Game</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root{
+    --bg:#0B0E14; --card:rgba(255,255,255,.04); --line:rgba(255,255,255,.09);
+    --gold:#F59E0B; --tg:#0088CC;
+  }
+  *{ -webkit-tap-highlight-color:transparent; }
+  body{
+    background:var(--bg); color:#E5E7EB;
+    font-family:'Segoe UI',system-ui,sans-serif;
+    background-image:
+      radial-gradient(600px 300px at 15% -5%, rgba(245,158,11,.13), transparent),
+      radial-gradient(600px 300px at 85% 0%, rgba(0,136,204,.12), transparent);
+    background-attachment:fixed;
+  }
+  ::-webkit-scrollbar{width:0;height:0}
+  .glass{ background:var(--card); border:1px solid var(--line); backdrop-filter:blur(12px); border-radius:18px; }
+  .glow-gold{ box-shadow:0 0 18px rgba(245,158,11,.35), inset 0 0 12px rgba(245,158,11,.08); }
+  .glow-tg{ box-shadow:0 0 18px rgba(0,136,204,.35), inset 0 0 12px rgba(0,136,204,.08); }
+  .tab-active-gold{ background:linear-gradient(135deg,#F59E0B,#D97706); color:#1F1300; font-weight:700; box-shadow:0 4px 18px rgba(245,158,11,.45); }
+  .tab-active-tg{ background:linear-gradient(135deg,#0088CC,#0EA5E9); color:#fff; font-weight:700; box-shadow:0 4px 18px rgba(0,136,204,.45); }
+  .btn{ transition:transform .12s, box-shadow .2s; }
+  .btn:active{ transform:scale(.95); }
+  .card-hover{ transition:.25s; }
+  .card-hover:hover{ transform:translateY(-4px); border-color:rgba(245,158,11,.45); }
+  .page{ display:none; animation:fade .28s ease; }
+  .page.active{ display:block; }
+  @keyframes fade{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;} }
+  @keyframes pop{ 0%{transform:scale(.6); opacity:0} 70%{transform:scale(1.08)} 100%{transform:scale(1); opacity:1} }
+  .pop{ animation:pop .45s ease; }
+
+  /* ===== ROULETTE ===== */
+  .rl-window{ position:relative; overflow:hidden; border-radius:16px;
+    border:1px solid rgba(245,158,11,.35);
+    background:linear-gradient(180deg, rgba(245,158,11,.06), rgba(0,0,0,.3));
+    box-shadow:inset 0 0 30px rgba(0,0,0,.6); }
+  .rl-window::before,.rl-window::after{ content:''; position:absolute; top:0; bottom:0; width:60px; z-index:5; pointer-events:none; }
+  .rl-window::before{ left:0;  background:linear-gradient(90deg,  #0B0E14 10%, transparent); }
+  .rl-window::after { right:0; background:linear-gradient(-90deg, #0B0E14 10%, transparent); }
+  .rl-pointer{ position:absolute; left:50%; top:-6px; bottom:-6px; width:3px; transform:translateX(-50%);
+    background:linear-gradient(180deg,#F59E0B,#FEF3C7,#F59E0B); z-index:6;
+    box-shadow:0 0 14px rgba(245,158,11,.9); border-radius:3px; }
+  #rl-track{ display:flex; gap:10px; padding:14px 0; will-change:transform; }
+  .rl-item{ flex:0 0 118px; height:150px; border-radius:14px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:6px; border:1.5px solid; padding:6px; text-align:center; }
+  .rl-item .w-emoji{ font-size:34px; filter:drop-shadow(0 3px 6px rgba(0,0,0,.6)); }
+  .rl-item .w-name{ font-size:10.5px; font-weight:700; line-height:1.15; }
+  .rl-item .w-uc{ font-size:10px; color:#E5E7EB; opacity:.9; }
+
+  .r-mythic   { border-color:#EF4444; background:linear-gradient(180deg, rgba(239,68,68,.22), rgba(239,68,68,.05)); box-shadow:0 0 14px rgba(239,68,68,.4); }
+  .r-legendary{ border-color:#EC4899; background:linear-gradient(180deg, rgba(236,72,153,.22), rgba(236,72,153,.05)); box-shadow:0 0 14px rgba(236,72,153,.4); }
+  .r-epic     { border-color:#A855F7; background:linear-gradient(180deg, rgba(168,85,247,.22), rgba(168,85,247,.05)); box-shadow:0 0 14px rgba(168,85,247,.35); }
+  .r-common   { border-color:#38BDF8; background:linear-gradient(180deg, rgba(56,189,248,.18), rgba(56,189,248,.04)); box-shadow:0 0 12px rgba(56,189,248,.28); }
+
+  .modal-bg{ position:fixed; inset:0; z-index:50; display:none; align-items:center; justify-content:center;
+    background:rgba(0,0,0,.72); backdrop-filter:blur(6px); padding:16px; }
+  .modal-bg.open{ display:flex; }
+  input:focus{ outline:none; border-color:rgba(245,158,11,.6); }
+  .bal-flash{ animation:bf .5s; } @keyframes bf{ 0%{color:#4ADE80; transform:scale(1.2)} 100%{} }
+</style>
+</head>
+<body class="min-h-screen pb-28">
+
+<!-- ══════════ NAVBAR ══════════ -->
+<nav class="sticky top-0 z-40 backdrop-blur-xl bg-[#0B0E14]/85 border-b border-white/10">
+  <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 grid place-items-center text-lg glow-gold">🪙</div>
+      <div>
+        <div class="font-extrabold text-amber-400 leading-none tracking-wide">UC STORE</div>
+        <div class="text-[10px] text-gray-500">Rasmiy do'kon</div>
+      </div>
+    </div>
+    <button onclick="openTopup()" class="btn text-xs font-bold px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/30">➕ Balansni to'ldirish</button>
+  </div>
+  <!-- Tabs -->
+  <div class="max-w-2xl mx-auto px-4 pb-2.5 flex gap-2 overflow-x-auto">
+    <button id="tab-uc"     onclick="go('uc')"     class="tab-active-gold btn whitespace-nowrap text-xs px-3.5 py-2 rounded-xl bg-white/5">🔥 PUBG UC</button>
+    <button id="tab-tg"     onclick="go('tg')"     class="btn whitespace-nowrap text-xs px-3.5 py-2 rounded-xl bg-white/5 text-gray-400">⭐ Stars / Premium</button>
+    <button id="tab-keys"   onclick="go('keys')"   class="btn whitespace-nowrap text-xs px-3.5 py-2 rounded-xl bg-white/5 text-gray-400">🎮 Stars Game</button>
+    <button id="tab-profil" onclick="go('profil')" class="btn whitespace-nowrap text-xs px-3.5 py-2 rounded-xl bg-white/5 text-gray-400">👤 Profil</button>
+  </div>
+</nav>
+
+<main class="max-w-2xl mx-auto px-4 pt-5">
+
+<!-- ══════════ BALANS KO'RSATKICH ══════════ -->
+<div class="glass px-4 py-3 flex items-center justify-between mb-5">
+  <div class="flex items-center gap-2.5">
+    <div class="w-9 h-9 rounded-full bg-emerald-500/15 grid place-items-center text-emerald-400">💳</div>
+    <div>
+      <div class="text-[10px] text-gray-500 uppercase tracking-wider">Sayt balansingiz</div>
+      <div id="balance" class="font-extrabold text-emerald-400 text-lg leading-none">0 so'm</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ A. PUBG UC ══════════ -->
+<section id="page-uc" class="page active">
+  <h2 class="text-xl font-extrabold text-amber-400 mb-1">🔥 PUBG Mobile UC</h2>
+  <p class="text-xs text-gray-500 mb-4">Paket tanlang — adminga yozing, UCni olib beradi</p>
+
+  <div id="uc-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+</section>
+
+<!-- ══════════ B. TELEGRAM ══════════ -->
+<section id="page-tg" class="page">
+  <h2 class="text-xl font-extrabold text-sky-400 mb-1">⭐ Telegram Stars & Premium</h2>
+  <p class="text-xs text-gray-500 mb-4">@username kiriting, profile darhol ko'rinadi</p>
+
+  <div class="glass p-4 mb-5">
+    <label class="text-[11px] text-gray-400 font-semibold">📱 TELEGRAM @USERNAME</label>
+    <input id="tg-user" type="text" placeholder="@username"
+      oninput="const v=this.value.trim(); this.value = v ? (v.startsWith('@') ? v : '@'+v) : ''"
+      class="w-full mt-1.5 bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm placeholder-gray-600">
+    <div id="tg-preview" class="hidden mt-3 flex items-center gap-3 p-2.5 rounded-xl bg-black/30 border border-sky-500/25">
+      <div class="w-11 h-11 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 grid place-items-center text-lg">👤</div>
+      <div>
+        <div id="tg-preview-name" class="font-bold text-sky-300 text-sm"></div>
+        <div id="tg-preview-user" class="text-[11px] text-gray-500"></div>
+      </div>
+      <span class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold">✓ Topildi</span>
+    </div>
+  </div>
+
+  <!-- Stars -->
+  <div class="flex items-center gap-2 mb-3">
+    <h3 class="font-extrabold text-white">⭐ Telegram Stars</h3>
+    <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 font-bold"> darhol yetkazish </span>
+  </div>
+  <div id="stars-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4"></div>
+
+  <div class="glass p-4 mb-6">
+    <label class="text-[11px] text-gray-400 font-semibold">⚙️ MIQDORNIY O'ZINGIZ TANLANG</label>
+    <input id="stars-custom" type="range" min="50" max="1000" step="50" value="100" oninput="updateCustomStars()"
+      class="w-full mt-3 accent-sky-500">
+    <div class="flex justify-between text-[10px] text-gray-600 mt-0.5"><span>50</span><span>1000</span></div>
+    <div class="flex items-center justify-between mt-3">
+      <div><span id="stars-custom-val" class="font-extrabold text-sky-300 text-lg">100</span> <span class="text-xs text-gray-500">Stars</span></div>
+      <div><span id="stars-custom-price" class="font-extrabold text-emerald-400"></span></div>
+    </div>
+    <button onclick="buyCustomStars()" class="btn w-full mt-3 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 font-bold text-sm">🛒 Sotib olish</button>
+  </div>
+
+  <!-- Premium -->
+  <div class="flex items-center gap-2 mb-3">
+    <h3 class="font-extrabold text-white">✨ Telegram Premium</h3>
+    <span class="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-400 font-bold"> rasmiy obuna </span>
+  </div>
+  <div id="premium-grid" class="grid grid-cols-2 gap-3"></div>
+</section>
+
+<!-- ══════════ C. STARS GAME / ROULETTE ══════════ -->
+<section id="page-keys" class="page">
+  <h2 class="text-xl font-extrabold text-amber-400 mb-1">🎮 Stars Game</h2>
+  <p class="text-xs text-gray-500 mb-4">Mifik Stars ruletkasini tekin aylantiring, Telegram Gift yutib oling!</p>
+
+  <div id="cases-grid" class="mb-5"></div>
+
+  <!-- Roulette -->
+  <div id="roulette-box" class="hidden mb-5">
+    <div class="glass p-4">
+      <div class="flex items-center justify-between mb-3">
+        <div><span id="rl-case-name" class="font-extrabold text-amber-300 text-sm"></span>
+        <div class="text-[10px] text-gray-500">Aylanayotgan Telegram Gift ruletkasi...</div></div>
+        <button onclick="openCase('mifik')" id="rl-again" class="btn hidden text-xs font-bold px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-black">🔄 Yana aylantirish</button>
+      </div>
+      <div class="rl-window">
+        <div class="rl-pointer"></div>
+        <div id="rl-track"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ruletka ichidagi Telegram Giftlar -->
+  <div class="glass p-4">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-extrabold text-white text-sm">🎁 Ruletkadagi Telegram Giftlar</h3>
+      <span id="contents-case" class="text-[10px] text-gray-500"></span>
+    </div>
+    <div id="contents-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+  </div>
+</section>
+
+<!-- ══════════ D. PROFIL ══════════ -->
+<section id="page-profil" class="page">
+  <h2 class="text-xl font-extrabold text-white mb-4">👤 Profil & Balans</h2>
+
+  <div class="glass p-4 mb-4 flex items-center gap-4">
+    <div id="p-avatar" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 grid place-items-center text-3xl glow-gold">👤</div>
+    <div>
+      <div id="p-name" class="font-extrabold text-lg">Mehmon</div>
+      <div id="p-id" class="text-xs text-gray-500">Telegram Mini App orqali kiring</div>
+    </div>
+  </div>
+
+  <div class="glass p-4 mb-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="text-[10px] text-gray-500 uppercase tracking-wider">Joriy balans</div>
+        <div class="font-extrabold text-2xl text-emerald-400" id="p-balance">0 so'm</div>
+      </div>
+      <button onclick="openTopup()" class="btn text-xs font-bold px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500">➕ To'ldirish</button>
+    </div>
+  </div>
+
+  <h3 class="text-sm font-bold text-gray-400 mb-2">🧾 Buyurtmalar tarixi</h3>
+  <div id="history" class="space-y-2">
+    <div class="glass p-3 text-center text-xs text-gray-600">Hozircha buyurtmalar yo'q</div>
+  </div>
+
+  <button onclick="sendToAdmin()" class="btn w-full mt-4 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 font-bold text-sm">👨‍💼 Admin bilan bog'lanish</button>
+</section>
+</main>
+
+<!-- ══════════ TOPUP MODAL ══════════ -->
+<div id="modal-topup" class="modal-bg">
+  <div class="glass p-5 w-full max-w-sm">
+    <h3 class="font-extrabold text-lg mb-1">💳 Balansni to'ldirish</h3>
+    <p class="text-xs text-gray-500 mb-4">Summani kiriting va to'lov usulini tanlang</p>
+    <input id="topup-amount" type="number" placeholder="Masalan: 50000" class="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm mb-3 placeholder-gray-600">
+    <div class="grid grid-cols-2 gap-2 mb-4" id="pay-methods"></div>
+    <button onclick="doTopup()" class="btn w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 font-bold text-sm">✅ To'ldirish</button>
+    <button onclick="closeModal('modal-topup')" class="w-full mt-2 text-xs text-gray-500 py-2">Yopish</button>
+  </div>
+</div>
+
+<!-- ══════════ ADMIN MODAL ══════════ -->
+<div id="modal-admin" class="modal-bg">
+  <div id="admin-card" class="glass p-6 w-full max-w-sm text-center pop" style="border-color:rgba(245,158,11,.5)">
+    <div id="adm-icon" class="text-5xl mb-2">💬</div>
+    <h3 id="adm-title" class="font-extrabold text-lg text-amber-300"></h3>
+    <div id="adm-price" class="text-emerald-400 font-extrabold text-sm mb-3"></div>
+    <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 font-bold text-sm mb-4">
+      ✅ Adminga yozing, olib beradi!
+    </div>
+    <a id="adm-link" href="https://t.me/FLSLBOSLDJ" target="_blank" rel="noopener" onclick="return openAdminUrl(event, this.href)"
+      class="btn block w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 font-bold text-sm text-white shadow-lg shadow-sky-500/30 mb-2">
+      👨‍💼 Adminga o'tish (@FLSLBOSLDJ)
+    </a>
+    <button onclick="closeModal('modal-admin')" class="w-full text-xs text-gray-500 py-2">Yopish</button>
+  </div>
+</div>
+
+<!-- ══════════ WIN MODAL ══════════ -->
+<div id="modal-win" class="modal-bg">
+  <div class="glass p-6 w-full max-w-sm text-center" style="border-color:rgba(245,158,11,.5)">
+    <div class="text-xs font-bold text-amber-400 tracking-widest mb-3">🎉 TABRIKLAYMIZ!</div>
+    <div id="win-item" class="pop mx-auto mb-3 w-32 h-36 rounded-2xl grid place-items-center border-2">
+      <div id="win-emoji" class="text-5xl"></div>
+    </div>
+    <div id="win-name" class="font-extrabold text-lg"></div>
+    <div class="text-xs text-gray-400 mb-1">Siz yutib oldingiz!</div>
+    <div id="win-uc" class="font-extrabold text-2xl text-amber-400 mb-4"></div>
+    <button onclick="claimGift()" class="btn w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 font-bold text-sm text-black mb-2">🎁 Gift sifatida olish</button>
+    <button onclick="sellToBalance()" class="btn w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 font-bold text-sm mb-2">💰 Sayt balansiga sotish</button>
+    <button onclick="closeModal('modal-win')" class="w-full text-xs text-gray-500 py-2">Keyinroq (sovg'a saqlanadi)</button>
+  </div>
+</div>
+
+<!-- ══════════ TOAST ══════════ -->
+<div id="toast" class="fixed left-1/2 -translate-x-1/2 bottom-24 z-[60] hidden px-5 py-3 rounded-xl text-sm font-bold shadow-2xl"></div>
+
+<script>
+/* ═════════ TELEGRAM ═════════ */
+const tg = window.Telegram?.WebApp;
+if (tg){ tg.ready(); tg.expand();
+  const u = tg.initDataUnsafe?.user;
+  if (u){ document.getElementById('p-name').textContent = u.first_name + (u.last_name ? ' '+u.last_name : '');
+          document.getElementById('p-id').textContent = 'ID: '+u.id;
+          document.getElementById('p-avatar').textContent = (u.first_name||'U')[0].toUpperCase(); }
+}
+
+/* ═════════ STATE ═════════ */
+let state = { balance: 0, history: [], lastWin: null, currentCase: null, pending: null, pubgId: '', tgUser: '' };
+window.state = state; // debugging uchun
+const fmt = n => n.toLocaleString('uz-UZ').replace(/,/g,' ') + ' so\u2019m';
+function save(){ try{ localStorage.setItem('ucstore', JSON.stringify(state)); }catch(e){} }
+function load(){ try{ const s = JSON.parse(localStorage.getItem('ucstore')); if(s) state = {...state, ...s}; }catch(e){} }
+function setBalance(v){ state.balance = v; save(); renderBalances(); }
+function renderBalances(){
+  ['balance','p-balance'].forEach(id=>{ const el=document.getElementById(id); el.textContent = fmt(state.balance); el.classList.remove('bal-flash'); void el.offsetWidth; el.classList.add('bal-flash'); });
+}
+let _toastTimer;
+function toast(msg, ok=true){ const t=document.getElementById('toast'); t.textContent=msg;
+  t.classList.remove('hidden','pop'); void t.offsetWidth; t.classList.add('pop');
+  t.style.background = ok?'#059669':'#DC2626'; t.style.color='#fff';
+  clearTimeout(_toastTimer); _toastTimer = setTimeout(()=>t.classList.add('hidden'), 2600); }
+
+/* ═════════ DATA ═════════ */
+const UC_PACKS = [
+  {uc:60,    price:15000,  icon:'🪙', img:'img/uc60.png',    tag:''},
+  {uc:325,   price:75000,  icon:'🪙', img:'img/uc325.png',   tag:'🔥 Ommabop'},
+  {uc:660,   price:150000, icon:'💰', img:'img/uc660.png',   tag:''},
+  {uc:1800,  price:380000, icon:'💰', img:'img/uc1800.png',  tag:'💎 Bonus +5%'},
+  {uc:3850,  price:780000, icon:'👑', img:'img/uc3850.png',  tag:'💎 Bonus +10%'},
+  {uc:8100,  price:1550000,icon:'🏆', img:'img/uc8100.png',  tag:'🏆 MAXIUM'},
+];
+const STARS_PACKS = [
+  {s:50,   price:20000}, {s:100, price:38000}, {s:250, price:95000},
+  {s:500,  price:185000},{s:1000, price:360000},
+];
+const PREMIUM = [
+  {m:'1 oy',  price:45000,  icon:'✨'},
+  {m:'3 oy',  price:125000, icon:'🚀', tag:'-8%'},
+  {m:'6 oy',  price:235000, icon:'💎', tag:'-13%'},
+  {m:'12 oy', price:420000, icon:'👑', tag:'-22%'},
+];
+const PAY_METHODS = [
+  {id:'click',  name:'Click',   icon:'🟦'},
+  {id:'payme',  name:'Payme',   icon:'🟩'},
+  {id:'uzcard', name:'Uzcard/Humo', icon:'💳'},
+  {id:'balans', name:'Sayt balansi', icon:'🏦'},
+];
+// 4 xil Telegram Gift (100 dan pastlari tushish ehtimoli baland)
+const GIFT_DROPS = [
+  {n:'Olmos',   emoji:'💎', rarity:'mythic',    stars:100, chance:5},
+  {n:'Raketa',  emoji:'🚀', rarity:'legendary', stars:50,  chance:18},
+  {n:'Sovg\u2019a', emoji:'🎁', rarity:'epic',      stars:25,  chance:32},
+  {n:'Ayiqcha', emoji:'🧸', rarity:'common',    stars:15,  chance:45},
+];
+const CASES = {
+  mifik: {name:'💎 Mifik Stars', price:0, color:'from-red-600 to-purple-700', desc:'Telegram Gift ruletkasi'},
+};
+const RARITY_LABEL = {mythic:'Mifik', legendary:'Afsonaviy', epic:'Epik', common:'Oddiy'};
+const RARITY_TEXT  = {mythic:'text-red-400', legendary:'text-pink-400', epic:'text-purple-400', common:'text-sky-400'};
+
+/* ═════════ NAV ═════════ */
+function go(p){
+  document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('nav button[id^=tab]').forEach(b=>{ b.classList.remove('tab-active-gold','tab-active-tg'); b.classList.add('bg-white/5','text-gray-400'); });
+  const tab = document.getElementById('tab-'+p);
+  tab.classList.add(p==='uc'||p==='keys' ? 'tab-active-gold':'tab-active-tg');
+  tab.classList.remove('bg-white/5','text-gray-400');
+  window.scrollTo({top:0});
+}
+
+/* ═════════ RENDER: UC ═════════ */
+function renderUC(){
+  document.getElementById('uc-grid').innerHTML = UC_PACKS.map(p=>`
+    <div class="glass card-hover p-3.5 text-center glow-gold cursor-pointer" onclick="openBuy({type:'uc', uc:${p.uc}, price:${p.price}})">
+      ${p.tag?`<span class="text-[9px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">${p.tag}</span>`:'<span class="text-[9px] opacity-0">_</span>'}
+      <div class="h-20 flex items-center justify-center my-2">
+        <img src="${p.img}" alt="${p.uc} UC" loading="lazy" style="max-height:80px;max-width:100%;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(245,158,11,.35))"
+          onerror="this.outerHTML='<div class=\'text-4xl\'>${p.icon}</div>'">
+      </div>
+      <div class="font-extrabold text-amber-300 text-lg">${p.uc} UC</div>
+      <div class="text-emerald-400 font-bold text-xs mt-1">${fmt(p.price)}</div>
+      <button class="btn mt-2.5 w-full py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 text-black text-xs font-bold">🛒 Sotib olish</button>
+    </div>`).join('');
+}
+
+/* ═════════ RENDER: STARS & PREMIUM ═════════ */
+function renderStars(){
+  document.getElementById('stars-grid').innerHTML = STARS_PACKS.map(p=>`
+    <div class="glass card-hover p-3.5 text-center glow-tg">
+      <div class="text-3xl my-1.5">⭐</div>
+      <div class="font-extrabold text-sky-300">${p.s} Stars</div>
+      <div class="text-emerald-400 font-bold text-xs mt-1">${fmt(p.price)}</div>
+      <button onclick="openBuy({type:'stars', amount:${p.s}, price:${p.price}})" class="btn mt-2.5 w-full py-1.5 rounded-lg bg-gradient-to-r from-sky-500 to-blue-600 text-xs font-bold">🛒 Olish</button>
+    </div>`).join('');
+  document.getElementById('premium-grid').innerHTML = PREMIUM.map(p=>`
+    <div class="glass card-hover p-4 text-center" style="border-color:rgba(168,85,247,.3)">
+      <div class="text-3xl mb-1">${p.icon}</div>
+      <div class="font-extrabold text-purple-300">${p.m}</div>
+      <div class="text-emerald-400 font-bold text-xs mt-1">${fmt(p.price)}</div>
+      ${p.tag?`<span class="text-[9px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 font-bold">${p.tag} chegirma</span>`:''}
+      <button onclick="openBuy({type:'premium', months:'${p.m}', price:${p.price}})" class="btn mt-2.5 w-full py-1.5 rounded-lg bg-gradient-to-r from-purple-500 to-fuchsia-600 text-xs font-bold">🛒 Olish</button>
+    </div>`).join('');
+  updateCustomStars();
+}
+function updateCustomStars(){
+  const s = +document.getElementById('stars-custom').value;
+  const price = Math.round(s/1000*360000/1000)*1000/2; // 50=20k -> 360/1000
+  const p = Math.round(s * 360);
+  document.getElementById('stars-custom-val').textContent = s;
+  document.getElementById('stars-custom-price').textContent = fmt(p);
+  window._customStars = {s, price:p};
+}
+function buyCustomStars(){ const c=window._customStars; openBuy({type:'stars', amount:c.s, price:c.price}); }
+
+/* ═════════ RENDER: CASES ═════════ */
+function renderCases(){
+  const c = CASES.mifik;
+  document.getElementById('cases-grid').innerHTML = `
+    <div class="glass card-hover p-5 text-center cursor-pointer glow-gold" onclick="openCase('mifik')" style="border-color:rgba(245,158,11,.35)">
+      <div class="text-4xl mb-1.5">💎</div>
+      <div class="text-base font-extrabold text-amber-200">${c.name}</div>
+      <div class="inline-block text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold mt-1.5">🎁 Bepul (Tekin)</div>
+      <div class="text-[11px] text-gray-400 mt-1">${c.desc}</div>
+      <button class="btn mt-3 px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-black text-xs font-extrabold">🎰 Tekin aylantirish</button>
+    </div>`;
+  renderContents('mifik');
+}
+function renderContents(key){
+  const c = CASES[key] || CASES.mifik; state.currentCase = 'mifik';
+  document.getElementById('contents-case').textContent = c.name;
+  document.getElementById('contents-grid').innerHTML = GIFT_DROPS.map(w=>`
+    <div class="rounded-xl p-2.5 text-center border rl-item rl-item-static ${'r-'+w.rarity}" style="border-width:1.5px">
+      <div class="text-3xl">${w.emoji}</div>
+      <div class="text-[11px] font-bold leading-tight mt-1">${w.n}</div>
+      <div class="text-[9px] ${RARITY_TEXT[w.rarity]} font-bold mt-0.5">${RARITY_LABEL[w.rarity]}</div>
+      <div class="text-[10px] text-amber-300 font-bold mt-0.5">${w.stars} ⭐</div>
+      <div class="text-[9px] text-gray-500">${w.chance}% ehtimol</div>
+    </div>`).join('');
+}
+
+/* ═════════ VERIFY ═════════ */
+function tgPreview(){
+  const v = document.getElementById('tg-user').value.trim();
+  state.tgUser = v; save();
+  if(v.length<4){ document.getElementById('tg-preview').classList.add('hidden'); return; }
+  document.getElementById('tg-preview').classList.remove('hidden');
+  document.getElementById('tg-preview-name').textContent = v.replace('@','');
+  document.getElementById('tg-preview-user').textContent = v;
+}
+document.getElementById('tg-user').addEventListener('input', tgPreview);
+
+/* ═════════ BUY FLOW ═════════ */
+let PAY_SEL = 'click';
+function methodHTML(sel){
+  return PAY_METHODS.map(m=>`
+    <button onclick="PAY_SEL='${m.id}';document.querySelectorAll('#${sel} button').forEach(b=>b.classList.remove('ring-2','ring-amber-400','bg-white/10'));this.classList.add('ring-2','ring-amber-400','bg-white/10')"
+      class="glass p-2.5 text-xs font-bold flex flex-col items-center gap-1 ${m.id===PAY_SEL?'ring-2 ring-amber-400 bg-white/10':''}">
+      <span class="text-lg">${m.icon}</span>${m.name}</button>`).join('');
+}
+function openBuy(o){
+  const title = o.type==='uc' ? o.uc+' UC' : o.type==='stars' ? o.amount+' Telegram Stars' : 'Telegram Premium — '+o.months;
+  const icon = o.type==='uc' ? '🪙' : o.type==='stars' ? '⭐' : '✨';
+  state.history.unshift({t:Date.now(), txt:`${title} — ${fmt(o.price)}`, ok:true});
+  save(); renderHistory();
+  showAdminModal({...o, title, icon});
+}
+function renderHistory(){
+  const h = document.getElementById('history');
+  h.innerHTML = state.history.length ? state.history.map(x=>`
+    <div class="glass p-3 flex items-center gap-3">
+      <span class="text-lg">✅</span>
+      <div class="text-xs"><div class="font-bold">${x.txt}</div>
+      <div class="text-gray-500">${new Date(x.t).toLocaleString('uz-UZ')}</div></div>
+    </div>`).join('') : '<div class="glass p-3 text-center text-xs text-gray-600">Hozircha buyurtmalar yo\u2019q</div>';
+}
+
+/* ═════════ TOPUP ═════════ */
+function openTopup(){
+  toast('⚠️ Balans to\u2019ldirish vaqtincha ishlamayapti', false);
+}
+function doTopup(){
+  const a = +document.getElementById('topup-amount').value;
+  if(!a || a<5000){ toast('❌ Minimal 5 000 so\u2019m', false); return; }
+  setBalance(state.balance + a);
+  state.history.unshift({t:Date.now(), txt:'Balans to\u2019ldirildi: '+fmt(a)+' ('+PAY_SEL+')', ok:true});
+  save(); renderHistory(); closeModal('modal-topup'); toast('✅ Balans to\u2019ldirildi: '+fmt(a));
+}
+
+/* ═════════ ROULETTE ═════════ */
+let isSpinning = false;
+function pickGiftReward(){
+  const total = GIFT_DROPS.reduce((s,w)=>s+w.chance,0);
+  let r = Math.random()*total;
+  for(const w of GIFT_DROPS){ r -= w.chance; if(r<=0) return w; }
+  return GIFT_DROPS[GIFT_DROPS.length-1];
+}
+function openCase(){
+  if(isSpinning) return;
+  const c = CASES.mifik;
+  state.currentCase = 'mifik';
+  isSpinning = true;
+  document.getElementById('roulette-box').classList.remove('hidden');
+  document.getElementById('rl-again').classList.add('hidden');
+  document.getElementById('rl-case-name').textContent = c.name;
+  renderContents('mifik');
+  window.scrollTo({top:document.getElementById('roulette-box').offsetTop-90, behavior:'smooth'});
+
+  const win = pickGiftReward();
+  const track = document.getElementById('rl-track');
+  const ITEM_W = 128; // 118 + 10 gap
+  // Strip: 60 random + winner at index 55
+  const strip = [];
+  for(let i=0;i<60;i++) strip.push(GIFT_DROPS[Math.floor(Math.random()*GIFT_DROPS.length)]);
+  strip[55] = win;
+  track.innerHTML = strip.map(w=>`
+    <div class="rl-item ${'r-'+w.rarity}">
+      <div class="w-emoji">${w.emoji}</div>
+      <div class="w-name">${w.n}</div>
+      <div class="w-uc">${w.stars} ⭐</div>
+    </div>`).join('');
+  track.style.transform = 'translateX(0px)';
+  track.style.transition = 'none';
+
+  // target: markazga keltirish
+  const winCenter = 55*ITEM_W + 59;
+  const winW = document.querySelector('.rl-window').clientWidth;
+  const target = winCenter - winW/2 + (Math.random()*40-20);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    track.style.transition = 'transform 5.2s cubic-bezier(.12,.68,.16,1)';
+    track.style.transform = `translateX(-${target}px)`;
+  }));
+  // tick sound via WebAudio
+  try{ const ac = new (window.AudioContext||window.webkitAudioContext)();
+    const beep=(f,t)=>{ const o=ac.createOscillator(), g=ac.createGain(); o.frequency.value=f; o.type='square';
+      g.gain.setValueAtTime(.08, t); g.gain.exponentialRampToValueAtTime(.001, t+.06); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+.07); };
+    let t0 = ac.currentTime;
+    for(let i=0;i<28;i++){ const dt = 0.08*Math.pow(1.14,i); beep(800-Math.random()*200, t0+dt); }
+    setTimeout(()=>ac.close().catch(()=>{}), 5500);
+  }catch(e){}
+  setTimeout(()=>{
+    isSpinning = false;
+    state.lastWin = {...win, case:'mifik'};
+    document.getElementById('win-emoji').textContent = win.emoji;
+    const box = document.getElementById('win-item');
+    box.className = 'pop mx-auto mb-3 w-32 h-36 rounded-2xl grid place-items-center border-2 ' + 'r-'+win.rarity;
+    document.getElementById('win-name').textContent = win.n + ' (Telegram Gift)';
+    document.getElementById('win-uc').textContent = win.stars + ' ⭐ Stars';
+    openModal('modal-win');
+    document.getElementById('rl-again').classList.remove('hidden');
+  }, 5400);
+}
+function claimGift(){
+  const w = state.lastWin; if(!w) return;
+  closeModal('modal-win');
+  const title = `${w.emoji} ${w.n} (${w.stars} Stars Telegram Gift)`;
+  state.history.unshift({t:Date.now(), txt:`🎁 ${title}`, ok:true});
+  state.lastWin=null; save(); renderHistory();
+  showAdminModal({type:'stars', title, price:0, icon:w.emoji});
+}
+function sellToBalance(){
+  const w = state.lastWin; if(!w) return;
+  const uzs = w.stars * 360; // 1 Star = 360 so'm balansga
+  setBalance(state.balance + uzs);
+  closeModal('modal-win');
+  toast('💰 Balansga qo\u2019shildi: '+fmt(uzs));
+  state.history.unshift({t:Date.now(), txt:`💰 ${w.n} balansga sotildi: +${fmt(uzs)}`, ok:true});
+  state.lastWin=null; save(); renderHistory();
+}
+
+/* ═════════ MODALS ═════════ */
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click', e=>{ if(e.target===m) m.classList.remove('open'); }));
+
+/* ═════════ BOTGA XABAR (Telegram) ═════════ */
+function buildAdminUrl(o){
+  let msg = 'Salom! Savolim bor edi.';
+  if(o){
+    const title = o.title || '';
+    const target = o.type!=='uc' && state.tgUser ? `\n📱 Telegram: ${state.tgUser}` : '';
+    const priceTxt = o.price ? ` — ${fmt(o.price)}` : '';
+    msg = `Salom! Buyurtma: ${title}${priceTxt}${target}`;
+  }
+  return 'https://t.me/FLSLBOSLDJ?text=' + encodeURIComponent(msg);
+}
+function openAdminUrl(e, url){
+  if(tg && tg.openTelegramLink){
+    if(e) e.preventDefault();
+    tg.openTelegramLink(url);
+    return false;
+  }
+  return true;
+}
+function showAdminModal(o){
+  document.getElementById('adm-icon').textContent = o.icon || '💬';
+  document.getElementById('adm-title').textContent = o.title || '';
+  document.getElementById('adm-price').textContent = o.price ? fmt(o.price) : '';
+  document.getElementById('adm-link').href = buildAdminUrl(o);
+  const card = document.getElementById('admin-card');
+  card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
+  openModal('modal-admin');
+}
+function sendToAdmin(o){
+  const url = buildAdminUrl(o);
+  if(tg && tg.openTelegramLink){ tg.openTelegramLink(url); }
+  else {
+    const w = window.open(url, '_blank');
+    if(!w) window.location.href = url;
+  }
+}
+
+/* ═════════ INIT ═════════ */
+load();
+if(state.tgUser){ const el=document.getElementById('tg-user'); if(el) el.value=state.tgUser; tgPreview(); }
+renderUC(); renderStars(); renderCases(); renderHistory(); renderBalances();
+</script>
+</body>
+</html>
